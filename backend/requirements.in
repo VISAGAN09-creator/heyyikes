@@ -1,0 +1,11 @@
+fastapi
+pydantic>=2,<3
+uvicorn
+httpx2
+pytest
+ruff
+pdfplumber
+python-multipart
+pillow
+pypdf[crypto]
+reportlab

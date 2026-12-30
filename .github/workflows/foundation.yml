@@ -1,0 +1,28 @@
+name: Synthetic foundation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  foundation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.15.0
+      - run: docker compose config --quiet
+      - run: docker compose up --build --wait --wait-timeout 180
+      - run: docker compose exec -T backend python -m pytest -q
+      - run: docker compose exec -T backend ruff check --no-cache app tests
+      - run: docker compose exec -T worker tesseract --list-langs
+      - run: docker compose exec -T frontend npm run lint
+      - run: docker compose exec -T frontend npm run typecheck
+      - working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium --only-shell
+          npm run smoke
+      - run: docker compose run --rm --no-deps frontend npm run build
+      - if: always()
+        run: docker compose down

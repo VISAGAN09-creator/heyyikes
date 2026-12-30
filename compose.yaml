@@ -1,0 +1,65 @@
+name: heyyikes
+x-local: &local
+  APP_ENV: "${APP_ENV:-local}"
+  DATA_MODE: "${DATA_MODE:-synthetic}"
+  AUTH_MODE: "${AUTH_MODE:-local_test}"
+  STORAGE_PROVIDER: "${STORAGE_PROVIDER:-local}"
+  REPOSITORY_PROVIDER: "${REPOSITORY_PROVIDER:-sqlite}"
+  JOB_PROVIDER: "${JOB_PROVIDER:-local}"
+  LOCAL_DB_PATH: "${LOCAL_DB_PATH:-/app/data/heyyikes.db}"
+  LLM_PROVIDER: "${LLM_PROVIDER:-mock}"
+  OCR_PROVIDER: "${OCR_PROVIDER:-tesseract}"
+  OCRIA_ENABLED: "${OCRIA_ENABLED:-false}"
+  ZIA_FALLBACK_ENABLED: "${ZIA_FALLBACK_ENABLED:-false}"
+  ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-http://localhost:3000}"
+x-python: &python
+  image: heyyikes-local-backend:m3
+  pull_policy: never
+  init: true
+  security_opt: ["no-new-privileges:true"]
+  environment: *local
+  volumes: ["synthetic-data:/app/data"]
+services:
+  migrate:
+    <<: *python
+    build: ./backend
+    command: ["python", "-m", "app.db"]
+  backend:
+    <<: *python
+    ports: ["127.0.0.1:8000:8000"]
+    volumes:
+      - "synthetic-data:/app/data"
+      - "./infrastructure/catalyst:/infrastructure/catalyst:ro"
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:8000/readyz', timeout=2)"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  worker:
+    <<: *python
+    command: ["python", "-m", "app.worker"]
+    depends_on:
+      backend: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.worker", "health"]
+      interval: 5s
+      timeout: 4s
+      retries: 6
+  frontend:
+    build: ./frontend
+    init: true
+    security_opt: ["no-new-privileges:true"]
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: "${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}"
+    depends_on:
+      backend: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 8s
+      retries: 12
+volumes:
+  synthetic-data:

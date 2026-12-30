@@ -1,0 +1,14 @@
+**
+!package.json
+!package-lock.json
+!app/
+!app/*.tsx
+!app/*.css
+!tests/
+!tests/*.ts
+!*.config.mjs
+!*.config.ts
+!tsconfig.json
+!next-env.d.ts
+!lib/
+!lib/*.ts

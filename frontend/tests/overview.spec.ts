@@ -1,0 +1,32 @@
+import {expect, test} from "@playwright/test";
+import {execFileSync} from "node:child_process";
+test("shows scoped synthetic cash movement and evidence", async ({page}) => {
+  await page.goto("http://localhost:3000");
+  const field = page.getByLabel("Local session token");
+  await expect(field).toBeVisible();
+  await field.fill("invalid-fixture-token");
+  await page.getByRole("button", {name:"Open workspace"}).click();
+  await expect(page.getByRole("alert").filter({hasText:"invalid or expired"})).toBeVisible();
+  const issue = (subject: string) => execFileSync("docker",
+    ["compose","exec","-T","backend","python","-m","app.auth",subject], {encoding:"utf8"}).trim();
+  await field.fill(issue("fixture-fern"));
+  await page.getByRole("button", {name:"Open workspace"}).click();
+  await expect(page.getByText("₹23,585.10", {exact:true})).toBeVisible();
+  await page.getByRole("link",{name:"Evidence"}).click();
+  await expect(page).toHaveURL(/#evidence$/);
+  await expect(page.getByText("fixture-fern-3")).toBeVisible();
+  await expect(page.getByText(/fixture-iris/)).toHaveCount(0);
+  const downloaded = page.waitForEvent("download");
+  await page.getByRole("button", {name:"Download synthetic statement"}).click();
+  const file = await downloaded;
+  expect(file.suggestedFilename()).toBe("synthetic-statement.pdf");
+  expect(await file.failure()).toBeNull();
+  await page.getByRole("button", {name:"Sign out"}).click();
+  await expect(field).toBeVisible();
+  await field.fill(issue("fixture-iris"));
+  await page.getByRole("button", {name:"Open workspace"}).click();
+  await expect(page.getByText("₹36,850.00", {exact:true})).toBeVisible();
+  await expect(page.getByText(/fixture-fern/)).toHaveCount(0);
+  await page.getByRole("button", {name:"Sign out"}).click();
+  await expect(field).toBeVisible();
+});

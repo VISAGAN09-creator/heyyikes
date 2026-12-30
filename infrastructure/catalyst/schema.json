@@ -1,0 +1,361 @@
+{
+  "schema_version": "2026-12-30.m7",
+  "project_id": "113264000000025001",
+  "environment": "Development",
+  "region": "IN",
+  "idempotent": true,
+  "apply_strategy": "create_missing_tables_and_columns_never_drop_without_approval",
+  "notes": [
+    "Catalyst Data Store IsUnique applies to single columns only; composite uniqueness is enforced via deterministic concatenated key columns.",
+    "All monetary minor-unit and running-balance columns use 64-bit signed BigInt; binary floating-point types are prohibited.",
+    "All tables enforce strict owner_id scoping and deny direct unmediated client writes."
+  ],
+  "tables": [
+    {
+      "table_name": "Profiles",
+      "local_sqlite_mapping": "users",
+      "idempotent_key": "table_name",
+      "scope": {
+        "mode": "owner_scoped",
+        "owner_column": "owner_id",
+        "direct_client_access": "deny",
+        "app_user_permissions": {"read": "owner_only", "create": "server_only", "update": "server_only", "delete": "server_only"}
+      },
+      "columns": [
+        {"name": "owner_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": true, "is_search_indexed": true},
+        {"name": "catalyst_user_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": true, "is_search_indexed": true},
+        {"name": "internal_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": true, "is_search_indexed": true},
+        {"name": "email_verified", "data_type": "Boolean", "is_mandatory": true, "is_unique": false, "is_search_indexed": false, "default_value": false},
+        {"name": "status", "data_type": "Var Char", "max_length": 32, "is_mandatory": true, "is_unique": false, "is_search_indexed": true, "default_value": "active"},
+        {"name": "created_at", "data_type": "BigInt", "is_mandatory": true, "is_unique": false, "is_search_indexed": false}
+      ],
+      "indexes": [
+        {"name": "idx_profiles_owner", "columns": ["owner_id"], "type": "search_index"},
+        {"name": "idx_profiles_catalyst_user", "columns": ["catalyst_user_id"], "type": "search_index"}
+      ],
+      "logical_constraints": ["UNIQUE(owner_id)", "UNIQUE(catalyst_user_id)"]
+    },
+    {
+      "table_name": "Accounts",
+      "local_sqlite_mapping": "accounts, import_accounts",
+      "idempotent_key": "table_name",
+      "scope": {
+        "mode": "owner_scoped",
+        "owner_column": "owner_id",
+        "direct_client_access": "deny",
+        "app_user_permissions": {"read": "owner_only", "create": "server_only", "update": "server_only", "delete": "server_only"}
+      },
+      "columns": [
+        {"name": "owner_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "public_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": true, "is_search_indexed": true},
+        {"name": "owner_account_key", "data_type": "Var Char", "max_length": 140, "is_mandatory": true, "is_unique": true, "is_search_indexed": true},
+        {"name": "currency", "data_type": "Var Char", "max_length": 3, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "family", "data_type": "Var Char", "max_length": 32, "is_mandatory": false, "is_unique": false, "is_search_indexed": true},
+        {"name": "account_token", "data_type": "Var Char", "max_length": 64, "is_mandatory": false, "is_unique": false, "is_search_indexed": true}
+      ],
+      "indexes": [
+        {"name": "idx_accounts_owner_id", "columns": ["owner_id", "public_id"], "type": "search_index"}
+      ],
+      "logical_constraints": ["PRIMARY KEY(owner_id, public_id) via owner_account_key"]
+    },
+    {
+      "table_name": "Statements",
+      "local_sqlite_mapping": "statements",
+      "idempotent_key": "table_name",
+      "scope": {
+        "mode": "owner_scoped",
+        "owner_column": "owner_id",
+        "direct_client_access": "deny",
+        "app_user_permissions": {"read": "owner_only", "create": "server_only", "update": "server_only", "delete": "server_only"}
+      },
+      "columns": [
+        {"name": "owner_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "public_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": true, "is_search_indexed": true},
+        {"name": "account_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "object_key", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": false},
+        {"name": "owner_object_key", "data_type": "Var Char", "max_length": 140, "is_mandatory": true, "is_unique": true, "is_search_indexed": true},
+        {"name": "checksum", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "status", "data_type": "Var Char", "max_length": 32, "is_mandatory": true, "is_unique": false, "is_search_indexed": true, "default_value": "fixture"}
+      ],
+      "indexes": [
+        {"name": "idx_statements_owner_id", "columns": ["owner_id", "public_id"], "type": "search_index"}
+      ],
+      "logical_constraints": ["UNIQUE(owner_id, object_key) via owner_object_key"]
+    },
+    {
+      "table_name": "Imports",
+      "local_sqlite_mapping": "imports, batch_items",
+      "idempotent_key": "table_name",
+      "scope": {
+        "mode": "owner_scoped",
+        "owner_column": "owner_id",
+        "direct_client_access": "deny",
+        "app_user_permissions": {"read": "owner_only", "create": "server_only", "update": "server_only", "delete": "server_only"}
+      },
+      "columns": [
+        {"name": "owner_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "public_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": true, "is_search_indexed": true},
+        {"name": "batch_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": false, "is_unique": false, "is_search_indexed": true},
+        {"name": "checksum", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "owner_checksum_key", "data_type": "Var Char", "max_length": 140, "is_mandatory": true, "is_unique": true, "is_search_indexed": true},
+        {"name": "object_key", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": false},
+        {"name": "status", "data_type": "Var Char", "max_length": 32, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "reason", "data_type": "Text", "is_mandatory": false, "is_unique": false, "is_search_indexed": false},
+        {"name": "lease", "data_type": "Var Char", "max_length": 64, "is_mandatory": false, "is_unique": false, "is_search_indexed": false},
+        {"name": "deadline", "data_type": "BigInt", "is_mandatory": false, "is_unique": false, "is_search_indexed": true},
+        {"name": "attempts", "data_type": "Int", "is_mandatory": true, "is_unique": false, "is_search_indexed": false, "default_value": 0},
+        {"name": "evidence", "data_type": "Text", "is_mandatory": false, "is_unique": false, "is_search_indexed": false},
+        {"name": "edits", "data_type": "Text", "is_mandatory": true, "is_unique": false, "is_search_indexed": false, "default_value": "[]"},
+        {"name": "parsed", "data_type": "Text", "is_mandatory": false, "is_unique": false, "is_search_indexed": false},
+        {"name": "account_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": false, "is_unique": false, "is_search_indexed": true},
+        {"name": "revision", "data_type": "Int", "is_mandatory": true, "is_unique": false, "is_search_indexed": false, "default_value": 0}
+      ],
+      "indexes": [
+        {"name": "idx_imports_owner_id", "columns": ["owner_id", "public_id"], "type": "search_index"},
+        {"name": "idx_imports_work", "columns": ["status", "deadline"], "type": "search_index"}
+      ],
+      "logical_constraints": ["UNIQUE(owner_id, checksum) via owner_checksum_key"]
+    },
+    {
+      "table_name": "Movements",
+      "local_sqlite_mapping": "movements, ledger",
+      "idempotent_key": "table_name",
+      "scope": {
+        "mode": "owner_scoped",
+        "owner_column": "owner_id",
+        "direct_client_access": "deny",
+        "app_user_permissions": {"read": "owner_only", "create": "server_only", "update": "server_only", "delete": "server_only"}
+      },
+      "columns": [
+        {"name": "owner_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "public_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": true, "is_search_indexed": true},
+        {"name": "account_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "reference", "data_type": "Var Char", "max_length": 128, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "owner_account_ref_key", "data_type": "Var Char", "max_length": 255, "is_mandatory": true, "is_unique": true, "is_search_indexed": true},
+        {"name": "date", "data_type": "Var Char", "max_length": 10, "is_mandatory": false, "is_unique": false, "is_search_indexed": true},
+        {"name": "value_date", "data_type": "Var Char", "max_length": 10, "is_mandatory": false, "is_unique": false, "is_search_indexed": false},
+        {"name": "label", "data_type": "Var Char", "max_length": 255, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "minor", "data_type": "BigInt", "is_mandatory": true, "is_unique": false, "is_search_indexed": false},
+        {"name": "balance", "data_type": "BigInt", "is_mandatory": false, "is_unique": false, "is_search_indexed": false}
+      ],
+      "indexes": [
+        {"name": "idx_movements_owner_date", "columns": ["owner_id", "date"], "type": "search_index"},
+        {"name": "idx_movements_owner_account", "columns": ["owner_id", "account_id"], "type": "search_index"}
+      ],
+      "logical_constraints": ["UNIQUE(owner_id, account_id, reference) via owner_account_ref_key"]
+    },
+    {
+      "table_name": "SourceRows",
+      "local_sqlite_mapping": "source_rows",
+      "idempotent_key": "table_name",
+      "scope": {
+        "mode": "owner_scoped",
+        "owner_column": "owner_id",
+        "direct_client_access": "deny",
+        "app_user_permissions": {"read": "owner_only", "create": "server_only", "update": "server_only", "delete": "server_only"}
+      },
+      "columns": [
+        {"name": "owner_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "statement_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "page", "data_type": "Int", "is_mandatory": true, "is_unique": false, "is_search_indexed": false},
+        {"name": "line", "data_type": "Int", "is_mandatory": true, "is_unique": false, "is_search_indexed": false},
+        {"name": "transaction_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "owner_row_key", "data_type": "Var Char", "max_length": 180, "is_mandatory": true, "is_unique": true, "is_search_indexed": true}
+      ],
+      "indexes": [
+        {"name": "idx_source_rows_tx", "columns": ["owner_id", "transaction_id"], "type": "search_index"},
+        {"name": "idx_source_rows_stmt", "columns": ["owner_id", "statement_id"], "type": "search_index"}
+      ],
+      "logical_constraints": ["PRIMARY KEY(owner_id, statement_id, page, line) via owner_row_key"]
+    },
+    {
+      "table_name": "ImportAudit",
+      "local_sqlite_mapping": "import_audit, correction_audit",
+      "idempotent_key": "table_name",
+      "scope": {
+        "mode": "owner_scoped",
+        "owner_column": "owner_id",
+        "direct_client_access": "deny",
+        "app_user_permissions": {"read": "owner_only", "create": "server_only", "update": "server_only", "delete": "server_only"}
+      },
+      "columns": [
+        {"name": "owner_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "statement_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "revision", "data_type": "Int", "is_mandatory": true, "is_unique": false, "is_search_indexed": false},
+        {"name": "owner_rev_key", "data_type": "Var Char", "max_length": 160, "is_mandatory": true, "is_unique": true, "is_search_indexed": true},
+        {"name": "decision", "data_type": "Var Char", "max_length": 32, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "edits", "data_type": "Text", "is_mandatory": true, "is_unique": false, "is_search_indexed": false},
+        {"name": "created_at", "data_type": "BigInt", "is_mandatory": true, "is_unique": false, "is_search_indexed": true}
+      ],
+      "indexes": [
+        {"name": "idx_import_audit_stmt", "columns": ["owner_id", "statement_id"], "type": "search_index"}
+      ],
+      "logical_constraints": ["PRIMARY KEY(owner_id, statement_id, revision) via owner_rev_key"]
+    },
+    {
+      "table_name": "Overrides",
+      "local_sqlite_mapping": "transaction_overrides",
+      "idempotent_key": "table_name",
+      "scope": {
+        "mode": "owner_scoped",
+        "owner_column": "owner_id",
+        "direct_client_access": "deny",
+        "app_user_permissions": {"read": "owner_only", "create": "server_only", "update": "server_only", "delete": "server_only"}
+      },
+      "columns": [
+        {"name": "owner_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "transaction_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "owner_tx_key", "data_type": "Var Char", "max_length": 140, "is_mandatory": true, "is_unique": true, "is_search_indexed": true},
+        {"name": "merchant", "data_type": "Var Char", "max_length": 120, "is_mandatory": false, "is_unique": false, "is_search_indexed": true},
+        {"name": "category", "data_type": "Var Char", "max_length": 60, "is_mandatory": false, "is_unique": false, "is_search_indexed": true},
+        {"name": "kind", "data_type": "Var Char", "max_length": 32, "is_mandatory": false, "is_unique": false, "is_search_indexed": true},
+        {"name": "channel", "data_type": "Var Char", "max_length": 32, "is_mandatory": false, "is_unique": false, "is_search_indexed": false},
+        {"name": "note", "data_type": "Var Char", "max_length": 240, "is_mandatory": false, "is_unique": false, "is_search_indexed": false},
+        {"name": "updated_at", "data_type": "BigInt", "is_mandatory": true, "is_unique": false, "is_search_indexed": false}
+      ],
+      "indexes": [
+        {"name": "idx_overrides_owner_tx", "columns": ["owner_id", "transaction_id"], "type": "search_index"}
+      ],
+      "logical_constraints": ["PRIMARY KEY(owner_id, transaction_id) via owner_tx_key"]
+    },
+    {
+      "table_name": "MerchantRules",
+      "local_sqlite_mapping": "merchant_rules",
+      "idempotent_key": "table_name",
+      "scope": {
+        "mode": "owner_scoped",
+        "owner_column": "owner_id",
+        "direct_client_access": "deny",
+        "app_user_permissions": {"read": "owner_only", "create": "server_only", "update": "server_only", "delete": "server_only"}
+      },
+      "columns": [
+        {"name": "owner_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "pattern", "data_type": "Var Char", "max_length": 120, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "owner_pattern_key", "data_type": "Var Char", "max_length": 200, "is_mandatory": true, "is_unique": true, "is_search_indexed": true},
+        {"name": "merchant", "data_type": "Var Char", "max_length": 120, "is_mandatory": false, "is_unique": false, "is_search_indexed": false},
+        {"name": "category", "data_type": "Var Char", "max_length": 60, "is_mandatory": false, "is_unique": false, "is_search_indexed": false},
+        {"name": "kind", "data_type": "Var Char", "max_length": 32, "is_mandatory": false, "is_unique": false, "is_search_indexed": false},
+        {"name": "updated_at", "data_type": "BigInt", "is_mandatory": true, "is_unique": false, "is_search_indexed": false}
+      ],
+      "indexes": [
+        {"name": "idx_merchant_rules_owner", "columns": ["owner_id"], "type": "search_index"}
+      ],
+      "logical_constraints": ["PRIMARY KEY(owner_id, pattern) via owner_pattern_key"]
+    },
+    {
+      "table_name": "ConfirmedTransfers",
+      "local_sqlite_mapping": "confirmed_transfers",
+      "idempotent_key": "table_name",
+      "scope": {
+        "mode": "owner_scoped",
+        "owner_column": "owner_id",
+        "direct_client_access": "deny",
+        "app_user_permissions": {"read": "owner_only", "create": "server_only", "update": "server_only", "delete": "server_only"}
+      },
+      "columns": [
+        {"name": "owner_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "debit_tx_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "credit_tx_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "owner_pair_key", "data_type": "Var Char", "max_length": 210, "is_mandatory": true, "is_unique": true, "is_search_indexed": true},
+        {"name": "status", "data_type": "Var Char", "max_length": 16, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "updated_at", "data_type": "BigInt", "is_mandatory": true, "is_unique": false, "is_search_indexed": false}
+      ],
+      "indexes": [
+        {"name": "idx_confirmed_transfers_owner", "columns": ["owner_id", "status"], "type": "search_index"}
+      ],
+      "logical_constraints": ["PRIMARY KEY(owner_id, debit_tx_id, credit_tx_id) via owner_pair_key"]
+    },
+    {
+      "table_name": "Conversations",
+      "local_sqlite_mapping": "conversations",
+      "idempotent_key": "table_name",
+      "scope": {
+        "mode": "owner_scoped",
+        "owner_column": "owner_id",
+        "direct_client_access": "deny",
+        "app_user_permissions": {"read": "owner_only", "create": "server_only", "update": "server_only", "delete": "server_only"}
+      },
+      "columns": [
+        {"name": "owner_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "public_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": true, "is_search_indexed": true},
+        {"name": "title", "data_type": "Var Char", "max_length": 255, "is_mandatory": true, "is_unique": false, "is_search_indexed": false},
+        {"name": "created_at", "data_type": "BigInt", "is_mandatory": true, "is_unique": false, "is_search_indexed": false}
+      ],
+      "indexes": [
+        {"name": "idx_conversations_owner_id", "columns": ["owner_id", "public_id"], "type": "search_index"}
+      ],
+      "logical_constraints": ["PRIMARY KEY(owner_id, public_id)"]
+    },
+    {
+      "table_name": "AgentMessages",
+      "local_sqlite_mapping": "agent_messages",
+      "idempotent_key": "table_name",
+      "scope": {
+        "mode": "owner_scoped",
+        "owner_column": "owner_id",
+        "direct_client_access": "deny",
+        "app_user_permissions": {"read": "owner_only", "create": "server_only", "update": "server_only", "delete": "server_only"}
+      },
+      "columns": [
+        {"name": "owner_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "conversation_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "sequence_no", "data_type": "BigInt", "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "role", "data_type": "Var Char", "max_length": 16, "is_mandatory": true, "is_unique": false, "is_search_indexed": false},
+        {"name": "content", "data_type": "Text", "is_mandatory": true, "is_unique": false, "is_search_indexed": false},
+        {"name": "citations", "data_type": "Text", "is_mandatory": true, "is_unique": false, "is_search_indexed": false, "default_value": "[]"},
+        {"name": "caveats", "data_type": "Text", "is_mandatory": true, "is_unique": false, "is_search_indexed": false, "default_value": "[]"},
+        {"name": "created_at", "data_type": "BigInt", "is_mandatory": true, "is_unique": false, "is_search_indexed": true}
+      ],
+      "indexes": [
+        {"name": "idx_agent_messages_conv", "columns": ["owner_id", "conversation_id", "sequence_no"], "type": "search_index"}
+      ],
+      "logical_constraints": ["FOREIGN KEY(owner_id, conversation_id) -> Conversations(owner_id, public_id)"]
+    },
+    {
+      "table_name": "Entitlements",
+      "local_sqlite_mapping": "entitlements",
+      "idempotent_key": "table_name",
+      "scope": {
+        "mode": "owner_scoped",
+        "owner_column": "owner_id",
+        "direct_client_access": "deny",
+        "app_user_permissions": {"read": "owner_only", "create": "server_only", "update": "server_only", "delete": "server_only"}
+      },
+      "columns": [
+        {"name": "owner_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": true, "is_search_indexed": true},
+        {"name": "plan", "data_type": "Var Char", "max_length": 32, "is_mandatory": true, "is_unique": false, "is_search_indexed": true, "default_value": "free_mvp"},
+        {"name": "max_statements", "data_type": "Int", "is_mandatory": true, "is_unique": false, "is_search_indexed": false},
+        {"name": "max_ocr_pages_daily", "data_type": "Int", "is_mandatory": true, "is_unique": false, "is_search_indexed": false},
+        {"name": "max_chat_daily", "data_type": "Int", "is_mandatory": true, "is_unique": false, "is_search_indexed": false},
+        {"name": "updated_at", "data_type": "BigInt", "is_mandatory": true, "is_unique": false, "is_search_indexed": false}
+      ],
+      "indexes": [
+        {"name": "idx_entitlements_owner", "columns": ["owner_id"], "type": "search_index"}
+      ],
+      "logical_constraints": ["PRIMARY KEY(owner_id)"]
+    },
+    {
+      "table_name": "UsageCounters",
+      "local_sqlite_mapping": "usage_counters",
+      "idempotent_key": "table_name",
+      "scope": {
+        "mode": "owner_scoped",
+        "owner_column": "owner_id",
+        "direct_client_access": "deny",
+        "app_user_permissions": {"read": "owner_only", "create": "server_only", "update": "server_only", "delete": "server_only"}
+      },
+      "columns": [
+        {"name": "owner_id", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "day", "data_type": "Var Char", "max_length": 10, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "metric", "data_type": "Var Char", "max_length": 64, "is_mandatory": true, "is_unique": false, "is_search_indexed": true},
+        {"name": "owner_day_metric_key", "data_type": "Var Char", "max_length": 160, "is_mandatory": true, "is_unique": true, "is_search_indexed": true},
+        {"name": "count", "data_type": "Int", "is_mandatory": true, "is_unique": false, "is_search_indexed": false, "default_value": 0},
+        {"name": "updated_at", "data_type": "BigInt", "is_mandatory": true, "is_unique": false, "is_search_indexed": false}
+      ],
+      "indexes": [
+        {"name": "idx_usage_counters_owner_day", "columns": ["owner_id", "day", "metric"], "type": "search_index"}
+      ],
+      "logical_constraints": ["PRIMARY KEY(owner_id, day, metric) via owner_day_metric_key"]
+    }
+  ]
+}

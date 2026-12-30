@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f7f7f2" />
+  <title>Northstar — your money, in view</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="Northstar home"><span class="brand-mark">N</span><span>northstar</span></a>
+      <div class="household"><span class="avatar">A</span><span><strong>Alex Morgan</strong><small>Personal finances</small></span><span class="chevron">⌄</span></div>
+      <nav class="navigation" aria-label="Main navigation">
+        <p class="nav-label">Your money</p>
+        <a class="nav-item active" href="#overview"><span class="nav-icon">◫</span>Overview</a>
+        <a class="nav-item" href="#accounts"><span class="nav-icon">▤</span>Accounts</a>
+        <a class="nav-item" href="#transactions"><span class="nav-icon">⇄</span>Transactions</a>
+        <a class="nav-item" href="#budget"><span class="nav-icon">◷</span>Budget</a>
+        <a class="nav-item" href="#trends"><span class="nav-icon">⌁</span>Cash flow</a>
+        <a class="nav-item" href="#goals"><span class="nav-icon">◎</span>Goals</a>
+        <p class="nav-label second-label">Your life</p>
+        <a class="nav-item" href="#accounts"><span class="nav-icon">♧</span>Investments</a>
+        <a class="nav-item" href="#recurring"><span class="nav-icon">↻</span>Recurring</a>
+      </nav>
+      <div class="sidebar-bottom"><button class="help-link" id="add-account"><span>＋</span> Add an account</button><div class="sync-note"><span class="sync-dot"></span>Sample data · stored on this device</div></div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar"><div class="crumb">Personal <span>/</span> Overview</div><div class="top-actions"><button class="icon-button" aria-label="Search">⌕</button><button class="icon-button" aria-label="Notifications">♧</button><button class="profile-button"><span class="avatar small-avatar">A</span><span>Alex</span><span class="chevron">⌄</span></button></div></header>
+      <div class="page-wrap">
+        <section class="welcome-row"><div><p class="date-label" id="today-label">Tuesday, November 24</p><h1>Your money, in view.</h1><p class="welcome-sub">A little more clarity goes a long way.</p></div><button class="outline-button" id="customize"><span>☷</span> Customize</button></section>
+
+        <section class="summary-grid" aria-label="Financial summary">
+          <article class="summary-card net-card"><div class="card-heading"><span>Net worth</span><button class="dots" aria-label="Net worth options">···</button></div><div class="big-number" id="net-worth">$0</div><div class="metric-foot"><span class="trend-pill">↗ <b id="net-change">$0</b></span><span>this month</span><button class="info-dot" title="Assets minus liabilities">i</button></div><div class="sparkline" aria-label="Net worth trend"><svg viewBox="0 0 480 54" preserveAspectRatio="none"><path class="spark-fill" d="M0 43 C28 39 35 44 56 34 S91 38 111 26 S144 32 163 22 S196 29 215 16 S247 23 268 18 S302 21 321 10 S353 18 374 9 S406 16 428 6 S458 11 480 3 L480 54 L0 54Z"/><path class="spark-line" d="M0 43 C28 39 35 44 56 34 S91 38 111 26 S144 32 163 22 S196 29 215 16 S247 23 268 18 S302 21 321 10 S353 18 374 9 S406 16 428 6 S458 11 480 3"/></svg></div></article>
+          <article class="summary-card cash-card"><div class="card-heading"><span>Cash flow <span class="period">November ⌄</span></span><button class="dots" aria-label="Cash flow options">···</button></div><div class="cash-row"><div><small>Income</small><strong id="income-total">$0</strong></div><div><small>Expenses</small><strong id="expense-total">$0</strong></div></div><div class="cash-divider"></div><div class="cash-bottom"><span>Left over</span><strong id="leftover-total">$0</strong></div><div class="cash-chart" aria-label="Income and expenses comparison"><div class="cash-bar income-bar"><span></span><small>Income</small></div><div class="cash-bar expense-bar"><span></span><small>Expenses</small></div><div class="cash-bar save-bar"><span></span><small>Left over</small></div></div></article>
+        </section>
+
+        <div class="section-row"><div><h2>Your accounts</h2><p class="section-sub">A snapshot across all your accounts</p></div><a href="#accounts" class="text-link">See all <span>↗</span></a></div>
+        <section class="accounts-grid" id="accounts" aria-label="Accounts">
+          <article class="account-card"><div class="account-top"><span class="institution-icon blue-icon">C</span><span class="account-type">Cash</span><button class="dots">···</button></div><strong class="account-name">Everyday checking</strong><div class="account-institution">Chase ···· 4821</div><div class="account-balance">$8,426.18</div><div class="account-footer"><span class="positive">↗ 2.4%</span><span>vs. last month</span></div></article>
+          <article class="account-card"><div class="account-top"><span class="institution-icon green-icon">W</span><span class="account-type">Savings</span><button class="dots">···</button></div><strong class="account-name">Rainy day fund</strong><div class="account-institution">Wells Fargo ···· 1093</div><div class="account-balance">$12,850.00</div><div class="account-footer"><span class="positive">↗ 4.1%</span><span>vs. last month</span></div></article>
+          <article class="account-card"><div class="account-top"><span class="institution-icon dark-icon">V</span><span class="account-type">Credit card</span><button class="dots">···</button></div><strong class="account-name">Venture Rewards</strong><div class="account-institution">Capital One ···· 7716</div><div class="account-balance liability">−$1,284.63</div><div class="account-footer"><span>Due Dec 14</span><span class="card-status">● On track</span></div></article>
+          <article class="account-card investment-card"><div class="account-top"><span class="institution-icon violet-icon">F</span><span class="account-type">Investments</span><button class="dots">···</button></div><strong class="account-name">Individual brokerage</strong><div class="account-institution">Fidelity ···· 3208</div><div class="account-balance">$24,640.50</div><div class="account-footer"><span class="positive">↗ 6.8%</span><span>vs. last month</span></div></article>
+        </section>
+
+        <div class="content-columns">
+          <section class="panel budget-panel" id="budget"><div class="panel-heading"><div><h2>November plan</h2><p class="section-sub">A plan for the month ahead</p></div><button class="dots">···</button></div><div class="budget-overview"><div class="budget-ring"><div><strong id="budget-used">$0</strong><small>spent</small></div></div><div class="budget-info"><strong>$4,200</strong><span>monthly plan</span><p><b id="budget-remaining">$0</b> left to spend</p></div></div><div class="budget-list"><div class="budget-line"><span class="cat-icon dining">◒</span><div class="budget-desc"><div><b>Food &amp; drink</b><span>$642 <i>/ $800</i></span></div><div class="progress-track"><span class="progress-food"></span></div></div></div><div class="budget-line"><span class="cat-icon home">⌂</span><div class="budget-desc"><div><b>Home</b><span>$1,450 <i>/ $1,700</i></span></div><div class="progress-track"><span class="progress-home"></span></div></div></div><div class="budget-line"><span class="cat-icon life">✳</span><div class="budget-desc"><div><b>Shopping</b><span>$328 <i>/ $450</i></span></div><div class="progress-track"><span class="progress-life"></span></div></div></div></div><a class="panel-link" href="#budget">View full plan <span>→</span></a></section>
+
+          <section class="panel activity-panel" id="transactions"><div class="panel-heading"><div><h2>Recent activity</h2><p class="section-sub">Your latest transactions</p></div><a href="#transactions" class="text-link">All activity <span>↗</span></a></div><div class="transaction-list" id="transaction-list"></div><button class="load-more" id="show-transactions">Show all transactions <span>↓</span></button></section>
+        </div>
+
+        <section class="goals-panel" id="goals"><div class="goal-copy"><span class="goal-icon">◎</span><div><h2>Building something good?</h2><p>Make room for what matters with a savings goal.</p></div></div><button class="outline-button" id="create-goal">Create a goal <span>＋</span></button></section>
+        <section class="tracker-panel" id="tracker" aria-labelledby="tracker-title">
+          <div class="tracker-head"><div><h2 id="tracker-title">How your money is tracked</h2><p>Follow each number from account data to a result. Try adding a transaction to see the calculations change.</p></div><span class="demo-badge">Local model</span></div>
+          <div class="flow-steps" aria-label="Money tracking flow"><div><b>1. Collect</b><span>Balances and transactions from an account provider or manual entry</span></div><div><b>2. Classify</b><span>Income, expense, or transfer; apply categories and user rules</span></div><div><b>3. Reconcile</b><span>Match pending to posted activity; exclude hidden items</span></div><div><b>4. Calculate</b><span>Cash flow, budget progress, and assets minus liabilities</span></div></div>
+          <div class="tracker-grid"><div class="tracker-box"><h3>Add a transaction</h3><form id="transaction-form"><label>Merchant<input name="merchant" required maxlength="80" placeholder="e.g. Grocery store"></label><label>Amount<input name="amount" type="number" step="0.01" required placeholder="-42.50 or 4250"></label><label>Type<select name="type"><option value="expense">Expense</option><option value="income">Income</option><option value="transfer">Transfer</option></select></label><label>Category<input name="category" required maxlength="40" placeholder="e.g. Groceries"></label><button type="submit" class="primary-button">Add transaction</button></form><p class="form-note">Use a negative amount for spending. Transfers move existing money and stay out of cash flow.</p><button id="reset-data" class="reset-button">Reset sample activity</button></div><div class="tracker-box"><h3>Live calculation</h3><div class="calc-row"><span>Income</span><strong id="calc-income"></strong></div><div class="calc-row"><span>Expenses</span><strong id="calc-expenses"></strong></div><div class="calc-row result"><span>Cash flow</span><strong id="calc-flow"></strong></div><div class="calc-row"><span>Assets</span><strong id="calc-assets"></strong></div><div class="calc-row"><span>Liabilities</span><strong id="calc-debt"></strong></div><div class="calc-row result"><span>Net worth</span><strong id="calc-net"></strong></div><p class="calc-note">Cash flow = income − expenses. Net worth = account assets − liabilities. A new transaction changes cash flow; an account balance updates only when its balance is changed or synced.</p></div></div>
+          <h3>Evidence behind the model</h3><div class="evidence-list"><details><summary>Account connection and sync <span>Documented</span></summary><p>Monarch says Plaid, Mastercard Connect (Finicity), and MX retrieve balances and transaction history. Sync can be delayed or disconnected. Its private sync schedule and storage model are not published.</p><a href="https://help.monarch.com/hc/en-us/articles/33707613533972-Understanding-Data-Providers-and-Connections" target="_blank" rel="noopener">Source: Monarch data providers ↗</a></details><details><summary>Transfers and card payments <span>Documented</span></summary><p>Moving money between accounts, including paying a credit card, is excluded from spending and budget totals. It changes account balances without creating a new expense.</p><a href="https://help.monarch.com/hc/en-us/articles/360048393292-Transfers-and-Credit-Card-Payments" target="_blank" rel="noopener">Source: transfers and credit card payments ↗</a></details><details><summary>Categories and rules <span>Documented</span></summary><p>Monarch automatically categorizes transactions, then applies user rules in their listed order. The model used to choose the original category is not public.</p><a href="https://help.monarch.com/hc/en-us/articles/360048393372-Transaction-Rules" target="_blank" rel="noopener">Source: transaction rules ↗</a></details><details><summary>Pending and posted matching <span>Documented</span></summary><p>Monarch carries user edits from a pending transaction to its posted version. When the bank supplies no match identifier, Monarch says it uses amount, date, and description; sufficiently changed entries may appear twice. Exact thresholds are not public.</p><a href="https://help.monarch.com/hc/en-us/articles/360048393532-Editing-Transactions" target="_blank" rel="noopener">Source: editing transactions ↗</a></details><details><summary>Budgets and net worth <span>Documented plus inference</span></summary><p>Budgets use expected income and categorized monthly expenses. Balances across assets and liabilities support net worth. The equations shown here are a transparent local implementation of those concepts, not Monarch source code.</p><a href="https://help.monarch.com/hc/en-us/articles/360048883631-Creating-Your-Budget-in-Monarch" target="_blank" rel="noopener">Source: budgeting ↗</a></details></div>
+        </section>
+        <footer class="footer-note">Northstar is a local demo. It tracks only the fictional sample data shown here.</footer>
+      </div>
+    </main>
+  </div>
+  <dialog id="modal"><form method="dialog" class="modal-card"><button class="modal-close" aria-label="Close">×</button><span class="modal-icon">✦</span><h2 id="modal-title">Coming up next</h2><p id="modal-copy">This demo is designed to show the money overview. Your sample information stays in this browser.</p><button class="modal-done">Got it</button></form></dialog>
+  <script src="app.js"></script>
+</body>
+</html>
